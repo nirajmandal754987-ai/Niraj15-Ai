@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Niraj15 AI</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --card: #1b2544;
+      --accent: #4f7cff;
+      --text: #f3f6ff;
+      --muted: #9fb0d8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 12px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    select, .small-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .key-bar {
+      display: none;
+      padding: 10px 14px;
+      background: #10172b;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      align-items: center;
+    }
+    .key-bar.open { display: flex; }
+    .key-bar input {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 9px 14px;
+      overflow-x: auto;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .chip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    #chat {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.94rem;
+    }
+    .user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+    }
+    .bot {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .copy-btn {
+      display: inline-block;
+      margin-top: 6px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0 14px 6px;
+      min-height: 18px;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+    #promptInput {
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    #sendBtn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Niraj15 AI</div>
+    <div class="header-actions">
+      <select id="modeSelect" aria-label="AI मोड">
+        <option value="आप Niraj15 AI हैं। सरल, स्पष्ट और मददगार भाषा में उत्तर दें।">सहायक</option>
+        <option value="आप Niraj15 AI स्टडी टीचर हैं। कठिन विषयों को आसान उदाहरणों से समझाएं।">टीचर</option>
+        <option value="आप Niraj15 AI क्रिएटर हेल्पर हैं। व्लॉग, रील्स और सोशल मीडिया आइडिया दें।">क्रिएटर</option>
+      </select>
+      <button class="small-btn" id="keyToggleBtn" type="button">API Key</button>
+      <button class="small-btn" id="clearBtn" type="button">साफ़</button>
+    </div>
+  </header>
+
+  <div class="key-bar" id="keyBar">
+    <input id="apiKeyInput" type="password" placeholder="Gemini API Key यहाँ डालें..." />
+    <button class="small-btn" id="saveKeyBtn" type="button">सेव</button>
+  </div>
+
+  <div class="chips">
+    <button class="chip" type="button" data-prompt="आज के लिए 3 छोटे व्लॉग आइडिया दो।">व्लॉग आइडिया</button>
+    <button class="chip" type="button" data-prompt="किसी विषय को जल्दी याद करने के 4 तरीके बताओ।">पढ़ाई टिप्स</button>
+    <button class="chip" type="button" data-prompt="एक अच्छा छोटा बायो लिखकर दो।">बायो आइडिया</button>
+  </div>
+
+  <main id="chat">
+    <div class="msg bot">नमस्ते! मैं Niraj15 AI हूँ। शुरू करने के लिए ऊपर 'API Key' पर टैप करके अपनी Gemini API Key सेव करें, फिर पूछें आज किस विषय पर मदद चाहिए?</div>
+  </main>
+
+  <div class="status" id="status"></div>
+
+  <form id="chatForm">
+    <input id="promptInput" type="text" placeholder="यहाँ अपना सवाल लिखें..." autocomplete="off" required />
+    <button id="sendBtn" type="submit">भेजें</button>
+  </form>
+
+  <script>
+    const MODEL = 'gemini-2.5-flash';
+    const STORAGE_KEY = 'niraj15_ai_gemini_key';
+
+    const chatEl = document.getElementById('chat');
+    const formEl = document.getElementById('chatForm');
+    const inputEl = document.getElementById('promptInput');
+    const modeEl = document.getElementById('modeSelect');
+    const statusEl = document.getElementById('status');
+    const keyBarEl = document.getElementById('keyBar');
+    const keyToggleBtn = document.getElementById('keyToggleBtn');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const savedKey = localStorage.getItem(STORAGE_KEY) || '';
+    if (savedKey) apiKeyInput.value = savedKey;
+    else keyBarEl.classList.add('open');
+
+    const history = [];
+
+    keyToggleBtn.addEventListener('click', () => {
+      keyBarEl.classList.toggle('open');
+    });
+
+    saveKeyBtn.addEventListener('click', () => {
+      const val = apiKeyInput.value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+        keyBarEl.classList.remove('open');
+        statusEl.textContent = 'API Key सेव हो गई।';
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+        statusEl.textContent = 'API Key हटा दी गई।';
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      history.length = 0;
+      chatEl.innerHTML = '<div class="msg bot">चैट साफ़ हो गई। मैं Niraj15 AI हूँ, नया सवाल पूछें।</div>';
+      statusEl.textContent = '';
+    });
+
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role === 'user' ? 'user' : 'bot'}`;
+      div.appendChild(document.createTextNode(text));
+
+      if (role !== 'user') {
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'कॉपी करें';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = 'कॉपी हो गया';
+            setTimeout(() => { copyBtn.textContent = 'कॉपी करें'; }, 1500);
+          } catch (_) {
+            copyBtn.textContent = 'कॉपी नहीं हो सका';
+          }
+        });
+        div.appendChild(document.createElement('br'));
+        div.appendChild(copyBtn);
+      }
+
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function sendPrompt(text) {
+      const clean = text.trim();
+      if (!clean) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || apiKeyInput.value || '').trim();
+      if (!apiKey) {
+        keyBarEl.classList.add('open');
+        statusEl.textContent = 'पहले ऊपर Gemini API Key डालकर सेव करें।';
+        return;
+      }
+
+      appendMessage('user', clean);
+      history.push({ role: 'user', text: clean });
+      statusEl.textContent = 'Niraj15 AI सोच रहा है...';
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          MODEL
+        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const contents = history.slice(-10).map((m) => ({
+          role: m.role === 'model' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            systemInstruction: { parts: [{ text: modeEl.value }] }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || 'जवाब लाने में समस्या आई।');
+        }
+
+        const reply =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || '')
+            .join('')
+            .trim() || 'कोई उत्तर प्राप्त नहीं हुआ।';
+
+        appendMessage('model', reply);
+        history.push({ role: 'model', text: reply });
+        statusEl.textContent = '';
+      } catch (err) {
+        statusEl.textContent = `त्रुटि: ${err.message}`;
+      }
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendPrompt(inputEl.value);
+      inputEl.value = '';
+    });
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        sendPrompt(chip.dataset.prompt || '');
+      });
+    });
+  </script>
+</body>
+  </html>
+  
